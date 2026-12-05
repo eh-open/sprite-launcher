@@ -1,0 +1,29 @@
+name: 功能建议
+description: 提出新功能或改进
+title: "[Feature] "
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 你遇到的问题
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 期望的方案
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 考虑过的替代方案
+
+  - type: markdown
+    attributes:
+      value: |
+        注意：本工具只使用公开的 Win32 窗口 API，不注入 DLL、不读写游戏内存、不修改游戏文件或注册表。超出这个范围的需求不会被接受。

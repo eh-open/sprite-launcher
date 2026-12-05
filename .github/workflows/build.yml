@@ -1,0 +1,42 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Build and smoke tests
+    runs-on: windows-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build and run smoke tests
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -Test
+
+      - name: Upload executable
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ResolutionLauncher
+          path: bin/ResolutionLauncher.exe
+          if-no-files-found: error
+
+      - name: Upload test report and previews
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-tests
+          path: |
+            bin/smoke-tests.txt
+            bin/*.png
+          if-no-files-found: ignore

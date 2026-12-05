@@ -1,0 +1,9 @@
+/bin/
+/.vs/
+/.idea/
+/.worktrees/
+*.user
+*.suo
+*.tmp
+*.log
+Thumbs.db
