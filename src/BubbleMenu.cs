@@ -31,7 +31,7 @@ namespace SpriteLauncher
                 var game = Game.All[i];
                 var row = new PocketRow(game.ToString(), Marks[i], Flavors[i], delegate { launch(game); }, delegate { close(game); });
                 rows[i] = row; stack.RowStyles.Add(new RowStyle(SizeType.Absolute,43)); stack.Controls.Add(row,0,i+1);
-                tips.SetToolTip(row,"长按 1 秒启动 · 双击请求关闭");
+                tips.SetToolTip(row,"长按 0.5 秒启动 · 双击请求关闭");
             }
             var actions = new TableLayoutPanel {Dock=DockStyle.Fill, ColumnCount=2, RowCount=1, Margin=Padding.Empty};
             actions.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,50)); actions.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,50));
@@ -61,6 +61,7 @@ namespace SpriteLauncher
 
     internal sealed class PocketRow : Control
     {
+        internal const int HoldMilliseconds = 500;
         private readonly Action launch, close;
         private readonly string mark;
         private readonly Color flavor;
@@ -73,9 +74,9 @@ namespace SpriteLauncher
             SetStyle(ControlStyles.UserPaint|ControlStyles.AllPaintingInWmPaint|ControlStyles.OptimizedDoubleBuffer|
                 ControlStyles.StandardDoubleClick|ControlStyles.Selectable|ControlStyles.ResizeRedraw,true);
             TabStop=true; AccessibleRole=AccessibleRole.PushButton; AccessibleName=Text=name;
-            AccessibleDescription="按住鼠标或空格 1 秒启动，双击或按 Delete 请求关闭游戏。";
+            AccessibleDescription="按住鼠标或空格 0.5 秒启动，双击或按 Delete 请求关闭游戏。";
             Font=StudioTheme.Ui(10,true); Dock=DockStyle.Fill; Margin=new Padding(0,1,0,2); Cursor=Cursors.Hand;
-            timer.Tick+=delegate {if(hold.ElapsedMilliseconds>=1000) {CancelHold(); launch();} else Invalidate();};
+            timer.Tick+=delegate {if(hold.ElapsedMilliseconds>=HoldMilliseconds) {CancelHold(); launch();} else Invalidate();};
         }
         internal static GraphicsPath Round(Rectangle rect,int radius)
         {
@@ -106,7 +107,7 @@ namespace SpriteLauncher
             using(var shape=Round(r,r.Height/2)) using(var fill=new LinearGradientBrush(r,ControlPaint.LightLight(color),color,90f))
             using(var edge=new Pen(Focused||hover?ink:ControlPaint.Dark(color,.07f)))
             {
-                g.FillPath(fill,shape); if(hold.IsRunning){var state=g.Save();g.SetClip(shape);using(var bar=new SolidBrush(Color.FromArgb(100,95,193,244)))g.FillRectangle(bar,r.Left,r.Top,(float)(r.Width*Math.Min(1,hold.Elapsed.TotalSeconds)),r.Height);g.Restore(state);} g.DrawPath(edge,shape);
+                g.FillPath(fill,shape); if(hold.IsRunning){var state=g.Save();g.SetClip(shape);using(var bar=new SolidBrush(Color.FromArgb(100,95,193,244)))g.FillRectangle(bar,r.Left,r.Top,(float)(r.Width*Math.Min(1,hold.Elapsed.TotalMilliseconds/HoldMilliseconds)),r.Height);g.Restore(state);} g.DrawPath(edge,shape);
             }
             int s=r.Height-8; var dot=new Rectangle(r.Left+7,r.Top+4,s,s);
             using(var b=new SolidBrush(Color.FromArgb(192,255,255,255)))g.FillEllipse(b,dot);

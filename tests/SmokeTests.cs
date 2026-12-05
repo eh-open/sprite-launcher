@@ -248,7 +248,7 @@ namespace SpriteLauncher
                 var keyDown = typeof(PocketRow).GetMethod("OnKeyDown", handlers);
                 keyDown.Invoke(row, new object[] { space });
                 typeof(PocketRow).GetMethod("OnKeyUp", handlers).Invoke(row, new object[] { space });
-                Pump(1050);
+                Pump(PocketRow.HoldMilliseconds / 2);
                 Assert(launches == 0, "Short hold launched.");
 
                 keyDown.Invoke(row, new object[] { space });
