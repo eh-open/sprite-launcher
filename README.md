@@ -67,6 +67,7 @@ src/            WinForms 源码
 tests/          冒烟测试
 assets/         泡泡星图标与 README 截图
 build.ps1       零依赖构建脚本（调用系统 csc.exe）
+release.ps1     打包、生成校验和并清理测试产物
 app.manifest    DPI 感知与权限清单
 ```
 

@@ -8,6 +8,7 @@ sprite-launcher（游戏窗口设置台，应用名 `sprite-launcher`）：独�
 
 - 构建：`powershell -NoProfile -File .\build.ps1`
 - 构建 + 冒烟测试：`powershell -NoProfile -File .\build.ps1 -Test`
+- 本地发布包 + 清理产物：`powershell -NoProfile -File .\release.ps1`
 
 ## 硬约束
 

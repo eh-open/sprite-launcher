@@ -36,9 +36,9 @@ powershell -NoProfile -File .\build.ps1 -Test
 
 ## 发布（维护者）
 
-1. 更新 `src/AssemblyInfo.cs` 的版本，运行 `build.ps1 -Test`，并确认该提交在 `main` 上通过 GitHub 检查。
-2. 给该提交打对应的 `vX.Y.Z` 标签并推送（例如 `git tag v0.1.0`、`git push origin v0.1.0`）。
-3. 标签触发的工作流会重新构建并运行冒烟测试，仅在测试通过且 EXE 内嵌版本与标签一致时发布 GitHub Release，附件为测试构建产出的 `sprite-launcher.exe` 和 `SHA256SUMS.txt`。
+1. 更新 `src/AssemblyInfo.cs` 的版本，运行 `powershell -NoProfile -File .\release.ps1` 在本地打包，并确认该提交在 `main` 上通过 GitHub 检查。如果正在运行 `bin/` 里的启动器，先从托盘退出。脚本在临时目录构建并运行冒烟测试，成功后在 `bin/` 生成 `sprite-launcher.exe` 与 `SHA256SUMS.txt`，清理旧的测试 EXE、报告和预览；不动已有缓存或其他文件，也不发布到 GitHub。构建或测试失败时保留原包与临时诊断产物。
+2. 给该提交打对应的 `vX.Y.Z` 标签并推送（例如 `git tag v0.2.0`、`git push origin v0.2.0`）。
+3. 标签工作流重新构建并运行冒烟测试，然后用同一脚本发布已通过测试的 EXE。只有内嵌版本与标签一致时才发布；GitHub Release 附件为 `sprite-launcher.exe` 和 `SHA256SUMS.txt`。本地 `bin/` 由本地打包命令清理，GitHub Actions 不会访问本机目录。
 
 ## 许可证
 
