@@ -26,7 +26,7 @@ namespace SpriteLauncher
             try
             {
                 TestProfiles();
-                File.WriteAllText(report, "PASS: defaults, per-game persistence, launch arguments and corrupt profile handling." + Environment.NewLine);
+                File.WriteAllText(report, "PASS: defaults, per-game persistence, launch arguments, legacy profiles and corrupt profile handling." + Environment.NewLine);
                 TestStudioLayout();
                 File.AppendAllText(report, "PASS: studio renders defaults, switches profiles, fits its minimum size, and minimizes to and restores from tray." + Environment.NewLine);
                 TestTrayPocket();
@@ -240,15 +240,25 @@ namespace SpriteLauncher
                 Assert(!settings.Visible && pet.Visible && pet.TrayPresent, "Closing settings should keep pet alive.");
             }
             int launches=0, closes=0;
-            using(var host=new Form())
-            using(var row=new PocketRow("测试", "Z", Color.AliceBlue, delegate { launches++; }, delegate { closes++; }))
+            using (var row = new PocketRow("测试", "Z", Color.AliceBlue, delegate { launches++; }, delegate { closes++; }))
             {
-                host.Controls.Add(row); host.Show(); Application.DoEvents();
-                var method=typeof(PocketRow).GetMethod("OnMouseDown", System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic);
-                Action<int> press=clicks=>method.Invoke(row,new object[]{new MouseEventArgs(MouseButtons.Left,clicks,4,4,0)});
-                press(1); row.CancelHold(); Pump(1050); Assert(launches==0,"Short hold launched.");
-                press(1); Pump(1150); Assert(launches==1,"Long press did not launch exactly once.");
-                press(2); Pump(1050); Assert(closes==1 && launches==1,"Double click must only close.");
+                // Exercise the same hold timer through Space without depending on desktop mouse capture or focus.
+                const System.Reflection.BindingFlags handlers = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+                var space = new KeyEventArgs(Keys.Space);
+                var keyDown = typeof(PocketRow).GetMethod("OnKeyDown", handlers);
+                keyDown.Invoke(row, new object[] { space });
+                typeof(PocketRow).GetMethod("OnKeyUp", handlers).Invoke(row, new object[] { space });
+                Pump(1050);
+                Assert(launches == 0, "Short hold launched.");
+
+                keyDown.Invoke(row, new object[] { space });
+                var deadline = Stopwatch.StartNew();
+                while (launches == 0 && deadline.ElapsedMilliseconds < 3000) Pump(25);
+                Assert(launches == 1, "Long press did not launch exactly once.");
+
+                typeof(PocketRow).GetMethod("OnMouseDown", handlers).Invoke(row, new object[] { new MouseEventArgs(MouseButtons.Left, 2, 4, 4, 0) });
+                Pump(1050);
+                Assert(closes == 1 && launches == 1, "Double click must only close.");
             }
         }
 
