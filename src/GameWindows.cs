@@ -6,7 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace ResolutionLauncher
+namespace SpriteLauncher
 {
     internal static class GameWindows
     {

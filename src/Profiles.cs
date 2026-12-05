@@ -5,7 +5,7 @@ using System.Globalization;
 using System.IO;
 using System.Web.Script.Serialization;
 
-namespace ResolutionLauncher
+namespace SpriteLauncher
 {
     internal sealed class Game
     {
@@ -70,23 +70,32 @@ namespace ResolutionLauncher
         private readonly JavaScriptSerializer json = new JavaScriptSerializer();
         private readonly Dictionary<string, Profile> profiles;
 
-        public static string DefaultPath
+        public static string DefaultPath { get { return UserPath("sprite-launcher"); } }
+
+        private static string UserPath(string appName)
         {
-            get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "ResolutionLauncher", "profiles.json"); }
+            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), appName, "profiles.json");
         }
 
-        public ProfileStore(string path)
+        public ProfileStore(string path) : this(path, path == DefaultPath ? UserPath("ResolutionLauncher") : null) { }
+
+        internal ProfileStore(string path, string legacyPath)
         {
             this.path = path;
-            // Read directly so access failures are not mistaken for a missing file.
+            profiles = Read(path) ?? (legacyPath == null ? null : Read(legacyPath)) ?? new Dictionary<string, Profile>();
+        }
+
+        private Dictionary<string, Profile> Read(string path)
+        {
+            // Only fall back when the new file is absent, not when it is unreadable or corrupt.
             try
             {
-                profiles = json.Deserialize<Dictionary<string, Profile>>(File.ReadAllText(path));
-                if (profiles == null) throw new InvalidDataException("配置内容不是游戏配置表。");
+                var loaded = json.Deserialize<Dictionary<string, Profile>>(File.ReadAllText(path));
+                if (loaded == null) throw new InvalidDataException("配置内容不是游戏配置表。");
+                return loaded;
             }
-            catch (FileNotFoundException) { profiles = new Dictionary<string, Profile>(); }
-            catch (DirectoryNotFoundException) { profiles = new Dictionary<string, Profile>(); }
+            catch (FileNotFoundException) { return null; }
+            catch (DirectoryNotFoundException) { return null; }
         }
 
         public Profile Get(string id)

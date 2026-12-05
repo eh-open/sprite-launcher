@@ -7,7 +7,7 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
-namespace ResolutionLauncher
+namespace SpriteLauncher
 {
     // A per-pixel alpha window: only our own tiny sprite is drawn, never the game window.
     internal sealed class PetForm : Form

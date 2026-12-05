@@ -5,19 +5,20 @@ using System.IO;
 using System.Threading;
 using System.Windows.Forms;
 
-namespace ResolutionLauncher
+namespace SpriteLauncher
 {
     internal static class SmokeTests
     {
         private static readonly Size TestSize = new Size(2520, 1080);
+        private static readonly Size ResetSize = new Size(660, 490);
         [STAThread]
         public static int Main(string[] args)
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            if (args.Length != 0 && args[0] == "--test-window")
+            if (args.Length == 2 && args[0] == "--test-window")
             {
-                RunTestWindow();
+                RunTestWindow(args[1]);
                 return 0;
             }
 
@@ -44,7 +45,7 @@ namespace ResolutionLauncher
 
         private static void TestProfiles()
         {
-            string folder = Path.Combine(Path.GetTempPath(), "ResolutionLauncher-" + Guid.NewGuid().ToString("N"));
+            string folder = Path.Combine(Path.GetTempPath(), "sprite-launcher-" + Guid.NewGuid().ToString("N"));
             string path = Path.Combine(folder, "profiles.json");
             try
             {
@@ -69,11 +70,21 @@ namespace ResolutionLauncher
                     "Game-specific settings did not round trip.");
                 Assert(store.Get("hsr").Size == expected && store.Get("hi3").ExePath == "", "Other game presets were affected.");
 
-                File.WriteAllText(path, "null");
+                string renamedPath = Path.Combine(folder, "sprite-launcher", "profiles.json");
+                string original = File.ReadAllText(path);
+                var renamed = new ProfileStore(renamedPath, path);
+                Assert(renamed.Get("gi").ExePath == "测试 Game.exe" && !File.Exists(renamedPath),
+                    "Existing profiles were not read without modifying disk.");
+                renamed.Save("gi", new Profile { ExePath = "new.exe" });
+                renamed = new ProfileStore(renamedPath, path);
+                Assert(renamed.Get("gi").ExePath == "new.exe" && renamed.Get("zzz").UseDx12 && File.ReadAllText(path) == original,
+                    "New profiles did not take precedence or changed the legacy file.");
+
+                File.WriteAllText(renamedPath, "null");
                 bool rejected = false;
-                try { new ProfileStore(path); }
+                try { new ProfileStore(renamedPath, path); }
                 catch (InvalidDataException) { rejected = true; }
-                Assert(rejected && File.ReadAllText(path) == "null", "Invalid config was accepted or overwritten.");
+                Assert(rejected && File.ReadAllText(renamedPath) == "null", "Invalid config was accepted or overwritten.");
             }
             finally
             {
@@ -83,7 +94,7 @@ namespace ResolutionLauncher
 
         private static void TestStudioLayout()
         {
-            string config = Path.Combine(Path.GetTempPath(), "ResolutionLauncher-" + Guid.NewGuid().ToString("N"), "profiles.json");
+            string config = Path.Combine(Path.GetTempPath(), "sprite-launcher-" + Guid.NewGuid().ToString("N"), "profiles.json");
             using (var studio = new LauncherForm(config))
             {
                 studio.Show();
@@ -270,16 +281,19 @@ namespace ResolutionLauncher
             return controls.Find(control => control.Text == text);
         }
 
-        private static void RunTestWindow()
+        private static void RunTestWindow(string resetEvent)
         {
-            using (var form = new Form { Text = "ResolutionLauncher smoke-test window", ClientSize = new Size(640, 480) })
+            using (var signal = EventWaitHandle.OpenExisting(resetEvent))
+            using (var form = new Form { Text = "sprite-launcher smoke-test window", ClientSize = new Size(640, 480) })
             using (var timer = new System.Windows.Forms.Timer { Interval = 100 })
             {
+                // Win32 normally caps a resizable window at the desktop's max tracking size.
+                // Override the cap in this fixture so small CI desktops still test 2520 x 1080.
+                form.MaximumSize = new Size(4096, 2160);
                 timer.Tick += delegate {
-                    if (form.ClientSize != TestSize) return;
-                    // Simulate a game resetting its window only after the first resize succeeded.
-                    form.ClientSize = new Size(660, 490);
+                    if (!signal.WaitOne(0)) return;
                     timer.Stop();
+                    form.ClientSize = ResetSize;
                 };
                 form.Shown += delegate { timer.Start(); };
                 Application.Run(form);
@@ -289,18 +303,30 @@ namespace ResolutionLauncher
         private static void TestWindow()
         {
             var target = TestSize;
-            using (var child = Process.Start(new ProcessStartInfo(Application.ExecutablePath, "--test-window") { UseShellExecute = false }))
+            string resetEvent = "sprite-launcher-SmokeReset-" + Guid.NewGuid().ToString("N");
+            using (var signal = new EventWaitHandle(false, EventResetMode.AutoReset, resetEvent))
+            using (var child = Process.Start(new ProcessStartInfo(Application.ExecutablePath, "--test-window " + resetEvent) { UseShellExecute = false }))
             using (var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(18)))
             {
                 try
                 {
-                    int corrections = 0;
+                    bool matched = false;
+                    bool recoveredReset = false;
+                    string resetStatus = string.Format("正在调整窗口：当前 {0} × {1}，", ResetSize.Width, ResetSize.Height);
                     string result = GameWindows.ApplyDuringStartup(child, target, message => {
-                        if (message.StartsWith("正在调整窗口：", StringComparison.Ordinal)) corrections++;
-                    }, deadline.Token, TimeSpan.FromSeconds(12), TimeSpan.FromSeconds(3)).GetAwaiter().GetResult();
+                        // Reset only after the first match has been observed by the launcher.
+                        if (!matched && message.StartsWith("窗口已到 ", StringComparison.Ordinal))
+                        {
+                            matched = true;
+                            signal.Set();
+                        }
+                        if (matched && message.StartsWith(resetStatus, StringComparison.Ordinal)) recoveredReset = true;
+                    }, deadline.Token, TimeSpan.FromSeconds(12), TimeSpan.FromSeconds(4)).GetAwaiter().GetResult();
                     Size final;
-                    Assert(GameWindows.TryGetClientSize(GameWindows.FindVisibleWindow(child.Id), out final) && final == target, result);
-                    Assert(result.StartsWith("已确认", StringComparison.Ordinal) && corrections >= 2,
+                    var window = GameWindows.FindVisibleWindow(child.Id);
+                    Assert(GameWindows.TryGetClientSize(window, out final) && final == target,
+                        string.Format("Expected {0}; measured {1}; desktop {2}. {3}", target, final, Screen.FromHandle(window).Bounds, result));
+                    Assert(result.StartsWith("已确认", StringComparison.Ordinal) && recoveredReset,
                         "The test window's startup reset was not recovered: " + result);
                 }
                 finally

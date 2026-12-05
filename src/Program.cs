@@ -2,7 +2,7 @@ using System;
 using System.Threading;
 using System.Windows.Forms;
 
-namespace ResolutionLauncher
+namespace SpriteLauncher
 {
     internal static class Program
     {
@@ -10,11 +10,11 @@ namespace ResolutionLauncher
         public static void Main()
         {
             bool first;
-            using (var instance = new Mutex(true, @"Local\ResolutionLauncher.Profiles", out first))
+            using (var instance = new Mutex(true, @"Local\SpriteLauncher.Profiles", out first))
             {
                 if (!first)
                 {
-                    MessageBox.Show("游戏窗口启动器已经打开。", "游戏窗口启动器");
+                    MessageBox.Show("sprite-launcher 已经打开。", "sprite-launcher");
                     return;
                 }
 

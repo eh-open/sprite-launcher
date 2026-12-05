@@ -3,7 +3,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
-namespace ResolutionLauncher
+namespace SpriteLauncher
 {
     // Same soft outline, candy fill and inset shine as the pocket, without losing native keyboard input.
     internal static class JellyPaint

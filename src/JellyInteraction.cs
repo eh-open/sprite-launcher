@@ -3,7 +3,7 @@ using System.Diagnostics;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace ResolutionLauncher
+namespace SpriteLauncher
 {
     // One motion vocabulary for settings controls. Layout and hit targets never move.
     internal sealed class JellyInteraction

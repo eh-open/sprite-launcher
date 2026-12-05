@@ -2,7 +2,7 @@ using System;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace ResolutionLauncher
+namespace SpriteLauncher
 {
     // Keep native menu actions, keyboard navigation and notification-area placement.
     internal sealed class TrayPocket : ContextMenuStrip

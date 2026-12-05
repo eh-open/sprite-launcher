@@ -7,7 +7,7 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
 
-namespace ResolutionLauncher
+namespace SpriteLauncher
 {
     internal sealed class LauncherForm : Form
     {
@@ -44,7 +44,7 @@ namespace ResolutionLauncher
         internal LauncherForm(string profilePath)
         {
             SuspendLayout();
-            Text = "游戏窗口设置台";
+            Text = "sprite-launcher · 游戏窗口设置台";
             Font = StudioTheme.Ui(10);
             BackColor = StudioTheme.Canvas;
             ForeColor = StudioTheme.Text;

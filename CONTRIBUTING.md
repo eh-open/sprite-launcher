@@ -34,6 +34,12 @@ powershell -NoProfile -File .\build.ps1 -Test
 
 `main` 分支已开启保护：普通贡献者必须通过 PR 合入；维护者保留直接推送权限。
 
+## 发布（维护者）
+
+1. 更新 `src/AssemblyInfo.cs` 的版本，运行 `build.ps1 -Test`，并确认该提交在 `main` 上通过 GitHub 检查。
+2. 给该提交打对应的 `vX.Y.Z` 标签并推送（例如 `git tag v0.1.0`、`git push origin v0.1.0`）。
+3. 标签触发的工作流会重新构建并运行冒烟测试，仅在测试通过且 EXE 内嵌版本与标签一致时发布 GitHub Release，附件为测试构建产出的 `sprite-launcher.exe` 和 `SHA256SUMS.txt`。
+
 ## 许可证
 
 提交的代码与素材默认按 [MIT License](LICENSE) 授权。

@@ -18,19 +18,19 @@ foreach ($name in @('viewport','blink')) {
 }
 $refs = @('System.dll', 'System.Core.dll', 'System.Drawing.dll', 'System.Windows.Forms.dll', 'System.Web.Extensions.dll') | ForEach-Object { '/r:' + (Join-Path $framework $_) }
 
-$exe = Join-Path $bin 'ResolutionLauncher.exe'
-& $csc @common @refs '/main:ResolutionLauncher.Program' ('/out:' + $exe) @sources
+$exe = Join-Path $bin 'sprite-launcher.exe'
+& $csc @common @refs '/main:SpriteLauncher.Program' ('/out:' + $exe) @sources
 if ($LASTEXITCODE -ne 0) { throw 'Application build failed.' }
 Write-Host $exe
 
 if ($Test) {
     $tests = Join-Path $PSScriptRoot 'tests/SmokeTests.cs'
-    $runner = Join-Path $bin 'ResolutionLauncher.SmokeTests.exe'
-    & $csc @common @refs '/main:ResolutionLauncher.SmokeTests' ('/out:' + $runner) @sources $tests
+    $runner = Join-Path $bin 'sprite-launcher.SmokeTests.exe'
+    & $csc @common @refs '/main:SpriteLauncher.SmokeTests' ('/out:' + $runner) @sources $tests
     if ($LASTEXITCODE -ne 0) { throw 'Test build failed.' }
     $report = Join-Path $bin 'smoke-tests.txt'
     Remove-Item -LiteralPath $report -ErrorAction SilentlyContinue
     $result = Start-Process -FilePath $runner -WorkingDirectory $bin -Wait -PassThru
-    if (Test-Path -LiteralPath $report) { Get-Content -LiteralPath $report }
+    if (Test-Path -LiteralPath $report) { Get-Content -LiteralPath $report -Encoding UTF8 }
     if ($result.ExitCode -ne 0) { throw 'Smoke tests failed.' }
 }

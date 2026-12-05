@@ -9,7 +9,7 @@
   - 仓库管理员（RepositoryRole 5）可以绕过，直接 push
 
 .EXAMPLE
-  pwsh -File .\scripts\Enable-BranchProtection.ps1 -Repo eh-open/resolution-launcher
+  pwsh -File .\scripts\Enable-BranchProtection.ps1 -Repo eh-open/sprite-launcher
 #>
 param(
     [Parameter(Mandatory = $true)]

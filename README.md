@@ -1,4 +1,4 @@
-# resolution-launcher · 游戏窗口设置台
+# sprite-launcher · 游戏窗口设置台
 
 独立 Windows 小工具，默认把游戏窗口的**客户区**（不含边框、标题栏）调到 **2520 × 1080 像素**。不需要先启动 CollapseLauncher。
 
@@ -17,18 +17,17 @@
 
 ## 快速开始
 
-从源码构建并运行：
+从 [GitHub Releases](https://github.com/eh-open/sprite-launcher/releases/latest) 下载 **sprite-launcher.exe**，双击运行，无需安装。需要 Windows 10/11 x64 和系统自带的 .NET Framework。EXE 未做代码签名，Windows 可能提示未知发布者；可用发布页的 `SHA256SUMS.txt` 校验文件：
 
 ```powershell
-powershell -NoProfile -File .\build.ps1
-.\bin\ResolutionLauncher.exe
+Get-FileHash -Algorithm SHA256 .\sprite-launcher.exe
 ```
 
-需要 Windows 10/11 x64 和系统自带的 .NET Framework；详见[构建与测试](#构建与测试)。
+想从源码运行？见[构建与测试](#构建与测试)。
 
 ## 使用
 
-1. 打开 `bin/ResolutionLauncher.exe`。桌面右下角会出现可拖动的蓝色精灵「泡泡星」。右键打开它左侧的游戏口袋（空间不足时换边）；按住游戏条目满 1 秒启动，提前松开或移出取消。双击条目只请求正常关闭本工具本次启动的该游戏，不强制结束。键盘可用 Enter 打开口袋、Tab 选游戏、长按空格启动、Delete 请求关闭、Esc 收起菜单。点「窗口设置」进入原设置页面。
+1. 打开 `sprite-launcher.exe`（从源码构建时位于 `bin/`）。桌面右下角会出现可拖动的蓝色精灵「泡泡星」。右键打开它左侧的游戏口袋（空间不足时换边）；按住游戏条目满 1 秒启动，提前松开或移出取消。双击条目只请求正常关闭本工具本次启动的该游戏，不强制结束。键盘可用 Enter 打开口袋、Tab 选游戏、长按空格启动、Delete 请求关闭、Esc 收起菜单。点「窗口设置」进入原设置页面。
 2. 从左侧选择游戏，右侧可以调整宽高并立即看到比例示意。点击「选择 EXE…」，选择**游戏本体 EXE**，不要选择官方启动器。首次使用建议先在游戏设置里切到**窗口模式**并退出游戏。
 3. 点击「启动游戏」；路径和尺寸自动按游戏保存。之后从这里启动，就会再次应用该游戏的设置。也可以只点「保存配置」。
 4. 等状态显示「已确认游戏窗口客户区」。工具只在启动阶段检查；「停止调整」不会关闭游戏。
@@ -42,7 +41,7 @@ powershell -NoProfile -File .\build.ps1
 
 绝区零的「窗口设置 → 使用 DirectX 12」默认关闭；勾选并保存（或直接启动）后仅为绝区零追加 `-use-d3d12`，取消勾选则恢复游戏默认。
 
-用户配置位于 `%LOCALAPPDATA%\ResolutionLauncher\profiles.json`。工具只处理**本次直接启动的进程**的可见顶层窗口，不会去调整官方启动器启动的子进程或另一个已经运行的游戏。最多等待 90 秒，首次匹配后继续观察 30 秒，以应对游戏启动时的重置。工具使用普通进程启动和公开的 `user32.dll` 窗口 API：不注入 DLL、不读取或修改游戏内存、不改游戏文件或注册表、不自动提权。
+用户配置位于 `%LOCALAPPDATA%\sprite-launcher\profiles.json`。如果尚未保存过新版配置，工具会读取旧版 `ResolutionLauncher` 目录的配置，不修改旧文件。工具只处理**本次直接启动的进程**的可见顶层窗口，不会去调整官方启动器启动的子进程或另一个已经运行的游戏。最多等待 90 秒，首次匹配后继续观察 30 秒，以应对游戏启动时的重置。工具使用普通进程启动和公开的 `user32.dll` 窗口 API：不注入 DLL、不读取或修改游戏内存、不改游戏文件或注册表、不自动提权。
 
 如果显示器工作区放不下目标客户区，窗口可能会超出屏幕，或被游戏限制在更小的尺寸。独占全屏、最大化、需要更高权限的窗口都不是受支持场景。「已确认」只表示 Windows 测得的客户区符合目标，不代表游戏的内部渲染分辨率。实际客户端的兼容性需要逐款验证。
 
@@ -59,7 +58,7 @@ powershell -NoProfile -File .\build.ps1
 powershell -NoProfile -File .\build.ps1 -Test
 ```
 
-不需要 .NET SDK、NuGet 或 Collapse 子模块。产物在 `bin/ResolutionLauncher.exe`。测试会检查界面与配置切换，并用临时窗口模拟游戏重置尺寸，不启动真正的游戏。界面截图保存在 `bin/studio-preview.png`。
+不需要 .NET SDK、NuGet 或 Collapse 子模块。产物在 `bin/sprite-launcher.exe`。测试会检查界面与配置切换，并用临时窗口模拟游戏重置尺寸，不启动真正的游戏。界面截图保存在 `bin/studio-preview.png`。
 
 ## 项目结构
 

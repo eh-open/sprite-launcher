@@ -2,7 +2,7 @@
 
 ## 项目
 
-resolution-launcher（游戏窗口设置台，应用名 `ResolutionLauncher`）：独立 Windows 小工具，把游戏窗口客户区调整为默认 2520×1080，并带桌面宠物启动器。
+sprite-launcher（游戏窗口设置台，应用名 `sprite-launcher`）：独立 Windows 小工具，把游戏窗口客户区调整为默认 2520×1080，并带桌面宠物启动器。
 
 ## 常用命令
 
